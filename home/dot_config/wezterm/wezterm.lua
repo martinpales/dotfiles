@@ -30,7 +30,7 @@ config = {
 			},
 			width = '100%',
 			height = '100%',
-			opacity = 0.95, 
+			opacity = 0.95,
 			-- opacity = 0.98, 
 		},
 	},
@@ -39,8 +39,11 @@ config = {
 	-- color_scheme = 'Nord (Gogh)',
 	default_cursor_style = 'BlinkingBar',
 	enable_tab_bar = false,
-	-- font = wezterm.font('JetBrains Mono', { weight = 'Bold' }),
 	-- font = wezterm.font('Cascadia Code PL', {}),
+	font = wezterm.font {
+		family = 'JetBrains Mono',
+		harfbuzz_features = { 'calt=0', 'clig=0', 'liga=0' },
+	},
 	font_size = 10,
 	-- initial_cols = 142,
 	-- initial_rows = 38,
@@ -54,6 +57,11 @@ config.colors = {
 }
 
 config.keys = {
+	{
+		key = 'w',
+		mods = 'CMD',
+		action = wezterm.action.CloseCurrentPane { confirm = false },
+	},
 	{
 		key = '_',
 		mods = 'SHIFT|ALT',
@@ -105,5 +113,7 @@ config.keys = {
 		action = wezterm.action.ActivatePaneDirection('Right'),
 	},
 }
+
+config.max_fps = 240
 
 return config
