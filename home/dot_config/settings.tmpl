@@ -10,10 +10,20 @@ if [ ! -d $LOCAL_BIN ]; then
 fi
 export PATH=$PATH:$LOCAL_BIN
 
+FLYCTL_INSTALL="$HOME/.fly"
+if [ -d $FLYCTL_INSTALL ]; then
+    export FLYCTL_INSTALL
+    export PATH=$PATH:$FLYCTL_INSTALL/bin
+fi
+
 export GOPATH="$HOME/.local/share/go"
 if [ -d /usr/local/go/bin ]; then
     export GOBIN=$LOCAL_BIN
     export PATH=$PATH:/usr/local/go/bin
+fi
+
+if [ -d /usr/local/zig ]; then
+    export PATH=$PATH:/usr/local/zig
 fi
 
 export GITSTATUS_NUM_THREADS=2
