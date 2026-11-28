@@ -12,6 +12,7 @@
 	cob = checkout -b
 	com = checkout main
 	d = diff
+	de = "! args=$@; shift $#; nvim -c \"DiffviewOpen $args\""
 	discard = "!f() { git restore ${1:-.}; }; f"
 	dl = -c diff.external=difft log -p --ext-diff
 	ds = -c diff.external=difft show --ext-diff
@@ -19,6 +20,7 @@
 	l = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(white)%s%C(reset) %C(bold green)%ar%C(reset)%C(auto)%d%C(reset) %an'
 	la = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(white)%s%C(reset) %C(bold green)%ar%C(reset)%C(auto)%d%C(reset) %an' --all
 	last = log -1 HEAD --stat
+	mt = "!nvim -c DiffviewOpen"
 	s = status -sb
 	sc = switch -c
 	tags = tag -l --sort=-version:refname
@@ -32,21 +34,28 @@
 [diff]
 {{- if .wsl }}
 	tool = vscode
-{{- else }}
-	external = difft
-{{- end }}
 [difftool "vscode"]
 	cmd = code --wait --diff $LOCAL $REMOTE
+{{- else }}
+	tool = nvimdiff
+[difftool "nvimdiff"]
+	cmd = nvim -d $LOCAL $REMOTE
+{{- end }}
 [init]
 	defaultBranch = main
 [merge]
 {{- if .wsl }}
 	tool = vscode
-{{- else }}
-	tool = vimdiff
-{{- end }}
 [mergetool "vscode"]
 	cmd = code --wait $MERGED
+{{- else }}
+	tool = nvimmerge
+	conflictstyle = diff3
+[mergetool "nvimmerge"]
+	cmd = nvim -d "$MERGED" "$BASE" "$LOCAL" "$REMOTE"
+{{- end }}
+[mergetool]
+	prompt = false
 {{- if not .ephemeral }}
 [pull]
 	# Keep local commits on top of the tree
