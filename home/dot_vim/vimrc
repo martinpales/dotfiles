@@ -21,11 +21,6 @@ if has('syntax') && !exists('g:syntax_on')
   syntax enable
 endif
 
-autocmd FileType go         setlocal tabstop=4 softtabstop=4 shiftwidth=4 noexpandtab
-autocmd FileType html       setlocal tabstop=4 softtabstop=4 shiftwidth=4 expandtab
-autocmd FileType javascript setlocal tabstop=4 softtabstop=4 shiftwidth=4 noexpandtab
-autocmd FileType python     setlocal tabstop=4 softtabstop=4 shiftwidth=4 noexpandtab
-
 " Ctrl-U in insert mode deletes a lot. Use Ctrl-G u to first break undo,
 " so that you can undo Ctrl-U without undoing what you typed before it.
 if empty(mapcheck('<C-U>', 'i'))
@@ -80,6 +75,12 @@ set incsearch
 set hlsearch
 
 set splitbelow
+
+autocmd FileType go         setlocal tabstop=4 softtabstop=4 shiftwidth=4 noexpandtab listchars=tab:\ \ ,trail:·
+autocmd FileType html       setlocal tabstop=4 softtabstop=4 shiftwidth=4 expandtab
+autocmd FileType javascript setlocal tabstop=4 softtabstop=4 shiftwidth=4 noexpandtab
+autocmd FileType php        setlocal tabstop=4 softtabstop=4 shiftwidth=4 noexpandtab listchars=tab:\ \ ,trail:·
+autocmd FileType python     setlocal tabstop=4 softtabstop=4 shiftwidth=4 noexpandtab
 
 if executable("rg")
   set grepprg=rg\ --vimgrep
@@ -156,6 +157,21 @@ nnoremap <silent> <leader>n :exec &nu==&rnu? "se nu!" : "se rnu!"<CR><CR>
 
 " Toggle paste
 nnoremap <silent> <leader>p :set paste!<CR>
+
+if executable('xclip')
+  " Copy to clipboard
+  function! RangeToClipboard() range
+    let [line1, col1] = getpos("'<")[1:2]
+    let [line2, col2] = getpos("'>")[1:2]
+    let lines = getline(line1, line2)
+    " handle incl/excl last char
+    let lines[-1] = lines[-1][: col2 - (&sel == 'inclusive' ? 1 : 2)]
+    let lines[0] = lines[0][col1 - 1:]
+    silent exec system('xclip -sel c', lines)
+  endfunction
+
+  vnoremap <silent> <leader>y :<C-u>call RangeToClipboard()<CR>
+endif
 
 if has('terminal')
   " mappings to move out from terminal to other views
